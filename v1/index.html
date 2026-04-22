@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriCore — Precision Nutrition System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#020814;--bg2:#060e20;--surface:#0a1628;--surface2:#111f3a;
+  --border:rgba(0,200,255,.12);--border-hi:rgba(0,200,255,.45);
+  --cyan:#00c8ff;--cg:rgba(0,200,255,.18);--cg2:rgba(0,200,255,.04);
+  --orange:#ff7b00;--og:rgba(255,123,0,.15);
+  --green:#00ff88;--gg:rgba(0,255,136,.1);
+  --red:#ff3355;--rg:rgba(255,51,85,.1);
+  --yellow:#ffd700;--text:#c8ddf5;--textm:#4a6a99;--textb:#e8f4ff
+}
+html,body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,200,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.nav{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(2,8,20,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:1000;backdrop-filter:blur(20px)}
+.logo{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--cyan);text-shadow:0 0 24px rgba(0,200,255,.5);letter-spacing:4px}
+.logo span{color:var(--orange)}
+.ham{width:34px;height:34px;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;padding:4px;border:1px solid transparent;border-radius:3px;transition:border-color .2s}
+.ham:hover{border-color:var(--border)}
+.ham span{display:block;height:2px;background:var(--cyan);transition:all .3s ease;border-radius:1px;box-shadow:0 0 6px rgba(0,200,255,.5)}
+.ham.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.ham.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.ham.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.sidebar{position:fixed;top:56px;right:-290px;width:272px;height:calc(100vh - 56px);background:rgba(4,10,26,.99);border-left:1px solid var(--border);padding:24px 14px;transition:right .4s cubic-bezier(.23,1,.32,1);z-index:999;backdrop-filter:blur(20px)}
+.sidebar.open{right:0}
+.slabel{font-size:8px;letter-spacing:3px;color:var(--textm);text-transform:uppercase;margin-bottom:14px;padding-left:6px}
+.sitem{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:6px;border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:all .25s}
+.sitem:hover,.sitem.active{border-color:var(--cyan);background:var(--cg2);box-shadow:0 0 20px rgba(0,200,255,.06)}
+.sitem .icon{font-size:18px;min-width:22px;text-align:center}
+.sitem-name{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--textb);margin-bottom:2px}
+.sitem-sub{font-size:9px;color:var(--textm)}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,12,.5);z-index:998;display:none}
+.backdrop.show{display:block}
+.main{padding-top:76px;padding-bottom:50px;position:relative;z-index:1}
+.page{display:none;padding:0 16px;max-width:1200px;margin:0 auto;animation:fu .4s ease}
+.page.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.pt{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:var(--cyan);text-shadow:0 0 30px rgba(0,200,255,.3);letter-spacing:4px;margin-bottom:3px}
+.ps{color:var(--textm);font-size:9px;letter-spacing:2px;text-transform:uppercase}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px;margin-bottom:16px;transition:border-color .2s}
+.card:hover{border-color:rgba(0,200,255,.2)}
+.ct{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:12px}
+.fi,.fs{width:100%;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:3px;color:var(--textb);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:all .2s}
+.fi:focus,.fs:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,200,255,.07)}
+.fs option{background:var(--bg2)}
+.flbl{display:block;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--textm);margin-bottom:4px}
+.fg{margin-bottom:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.srchw{position:relative;margin-bottom:16px}
+.srchi{width:100%;padding:10px 16px 10px 40px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--textb);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:all .2s}
+.srchi:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,200,255,.06)}
+.srcico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--textm);pointer-events:none}
+.ftabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.ftab{padding:5px 12px;border:1px solid var(--border);border-radius:20px;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .2s;color:var(--textm)}
+.ftab:hover,.ftab.on{border-color:var(--orange);color:var(--orange);background:rgba(255,123,0,.05)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.fcard{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:13px;cursor:pointer;transition:all .3s}
+.fcard:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,200,255,.09)}
+.fname{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--textb);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.fcat{font-size:8px;color:var(--textm);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+.fmacros{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
+.mchip{text-align:center;padding:5px 2px;background:var(--cg2);border:1px solid rgba(0,200,255,.08);border-radius:3px}
+.mchip .v{font-size:12px;font-weight:600;color:var(--cyan);display:block}
+.mchip .l{font-size:7px;color:var(--textm);letter-spacing:1px;text-transform:uppercase}
+.fserv{font-size:8px;color:var(--textm);border-top:1px solid var(--border);padding-top:6px}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,10,.82);z-index:2000;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-ov.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border-hi);border-radius:5px;width:100%;max-width:680px;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 0 60px rgba(0,200,255,.15);position:relative;animation:fu .3s ease}
+.mcls{position:absolute;top:12px;right:12px;width:28px;height:28px;border:1px solid var(--border);border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--textm);transition:all .2s}
+.mcls:hover{border-color:var(--red);color:var(--red)}
+.nrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(0,200,255,.04);font-size:10px}
+.nrn{color:var(--textm)}.nrv{color:var(--textb);font-weight:600}.nru{color:var(--textm);font-size:8px}
+.actgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.actcard{padding:13px;border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:all .25s}
+.actcard:hover,.actcard.sel{border-color:var(--orange);background:rgba(255,123,0,.04)}
+.actcard.sel{box-shadow:0 0 14px rgba(255,123,0,.1)}
+.acticon{font-size:20px;margin-bottom:6px}
+.actn{font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--textb);margin-bottom:2px}
+.actd{font-size:8px;color:var(--textm);line-height:1.5}
+.btn{padding:8px 20px;border:1px solid var(--cyan);border-radius:3px;background:transparent;color:var(--cyan);font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .25s}
+.btn:hover{background:var(--cg);box-shadow:0 0 16px rgba(0,200,255,.15)}
+.btn-o{border-color:var(--orange);color:var(--orange)}
+.btn-o:hover{background:var(--og)}
+.btn-g{border-color:var(--green);color:var(--green)}
+.btn-g:hover{background:var(--gg)}
+.rsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-bottom:14px}
+.rscard{padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;text-align:center}
+.rsval{font-family:'Orbitron',monospace;font-size:19px;font-weight:700;color:var(--cyan);text-shadow:0 0 16px rgba(0,200,255,.25);margin-bottom:1px}
+.rsunit{font-size:8px;color:var(--orange)}
+.rslbl{font-size:7px;color:var(--textm);letter-spacing:1.5px;text-transform:uppercase}
+.ntable{width:100%;border-collapse:collapse}
+.ntable th{text-align:left;padding:6px 9px;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--textm);border-bottom:1px solid var(--border)}
+.ntable td{padding:6px 9px;font-size:10px;border-bottom:1px solid rgba(0,200,255,.03)}
+.ntable tr:hover td{background:rgba(0,200,255,.02)}
+.stabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.stab{padding:7px 13px;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--textm);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px}
+.stab:hover{color:var(--text)}
+.stab.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+.scont{display:none}
+.scont.on{display:block}
+.dnav{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.ddisp{font-family:'Orbitron',monospace;font-size:12px;color:var(--textb);flex:1}
+.dbtn{width:28px;height:28px;border:1px solid var(--border);border-radius:3px;background:transparent;color:var(--textm);cursor:pointer;transition:all .2s;font-size:13px}
+.dbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.sbar{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
+.sbox{padding:11px;background:var(--surface);border:1px solid var(--border);border-radius:4px;text-align:center}
+.sv{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;margin-bottom:2px}
+.sl{font-size:7px;color:var(--textm);letter-spacing:1.5px;text-transform:uppercase}
+.lentry{display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(0,200,255,.02);border:1px solid var(--border);border-radius:3px;margin-bottom:4px;font-size:10px}
+.le-n{flex:1;color:var(--textb)}
+.le-q{color:var(--textm);min-width:50px;font-size:9px}
+.le-c{color:var(--orange);min-width:60px;text-align:right;font-weight:600}
+.le-d{width:20px;height:20px;cursor:pointer;color:var(--textm);transition:color .2s;border:none;background:transparent;font-size:12px}
+.le-d:hover{color:var(--red)}
+.alentry{display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(255,123,0,.02);border:1px solid rgba(255,123,0,.15);border-radius:3px;margin-bottom:4px;font-size:10px}
+.al-n{flex:1;color:var(--orange);font-size:9px}
+.al-b{color:var(--green);font-weight:600;min-width:70px;text-align:right;font-size:9px}
+.pwrap{margin-bottom:8px}
+.phdr{display:flex;justify-content:space-between;margin-bottom:3px;font-size:9px}
+.pn{color:var(--text)}.pv{color:var(--textm)}.ppc{font-family:'Orbitron',monospace;font-size:8px;font-weight:700}
+.pbg{height:4px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .9s cubic-bezier(.23,1,.32,1)}
+.fg-c{background:linear-gradient(90deg,#00cc66,#00ff88);box-shadow:0 0 6px rgba(0,255,136,.3)}
+.fy-c{background:linear-gradient(90deg,#cc9900,#ffd700)}
+.fr-c{background:linear-gradient(90deg,#cc1133,#ff3355)}
+.fo-c{background:linear-gradient(90deg,#cc5500,#ff9900)}
+.hl-g{color:var(--green)}.hl-y{color:var(--yellow)}.hl-r{color:var(--red)}.hl-o{color:var(--orange)}
+.acwrap{position:relative}
+.aclist{position:absolute;top:100%;left:0;right:0;background:var(--surface2);border:1px solid var(--border-hi);border-top:none;border-radius:0 0 4px 4px;max-height:180px;overflow-y:auto;z-index:200;display:none}
+.aclist.open{display:block}
+.acitem{padding:7px 12px;font-size:10px;cursor:pointer;transition:background .15s;display:flex;justify-content:space-between}
+.acitem:hover{background:rgba(0,200,255,.07)}
+.acn{color:var(--textb)}.acc{color:var(--orange);font-size:9px}
+.defitem{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;margin-bottom:3px;background:rgba(255,51,85,.03);border:1px solid rgba(255,51,85,.16);border-radius:3px;font-size:10px}
+.def-n{color:var(--red)}.def-v{color:var(--textm);font-size:8px}
+.sgchip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid rgba(0,255,136,.25);border-radius:20px;margin:2px;font-size:8px;color:var(--green);background:rgba(0,255,136,.03);cursor:pointer;transition:all .2s}
+.sgchip:hover{background:rgba(0,255,136,.09)}
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:14px 0}
+.warnbox{padding:10px 14px;background:rgba(255,215,0,.05);border:1px solid rgba(255,215,0,.25);border-radius:3px;font-size:10px;color:var(--yellow);text-align:center;margin-bottom:14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
+@media(max-width:720px){
+  .two-col{grid-template-columns:1fr!important}
+  .fgrid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .actgrid{grid-template-columns:1fr}
+  .sbar{grid-template-columns:repeat(2,1fr)}
+  .rsgrid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="backdrop" id="bd" onclick="closeMenu()"></div>
+
+<nav class="nav">
+  <div class="logo">NUTRI<span>CORE</span></div>
+  <div class="ham" id="ham" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<aside class="sidebar" id="sb">
+  <div class="slabel">Navigation</div>
+  <div class="sitem on" id="nav-atlas" onclick="showPage('atlas')">
+    <span class="icon">🧬</span>
+    <div><div class="sitem-name">Food Atlas</div><div class="sitem-sub">Complete nutrient database</div></div>
+  </div>
+  <div class="sitem" id="nav-bp" onclick="showPage('bp')">
+    <span class="icon">📐</span>
+    <div><div class="sitem-name">My Blueprint</div><div class="sitem-sub">Daily requirements</div></div>
+  </div>
+  <div class="sitem" id="nav-track" onclick="showPage('track')">
+    <span class="icon">🎯</span>
+    <div><div class="sitem-name">Daily Core</div><div class="sitem-sub">Track & analyze intake</div></div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- PAGE 1: FOOD ATLAS -->
+<section class="page active" id="page-atlas">
+  <div class="ph">
+    <div class="pt">FOOD ATLAS</div>
+    <div class="ps">Complete nutritional database · values per 100g · tap any food for full breakdown</div>
+  </div>
+  <div class="srchw">
+    <span class="srcico">⌕</span>
+    <input type="text" class="srchi" id="atlas-q" placeholder="Search foods… idli, palak, chicken, dal…" oninput="filterAtlas()">
+  </div>
+  <div class="ftabs" id="ftabs">
+    <div class="ftab on" onclick="setFilter(this,'all')">All</div>
+    <div class="ftab" onclick="setFilter(this,'morning')">Morning</div>
+    <div class="ftab" onclick="setFilter(this,'dal')">Dal</div>
+    <div class="ftab" onclick="setFilter(this,'beans')">Beans</div>
+    <div class="ftab" onclick="setFilter(this,'rice')">Rice</div>
+    <div class="ftab" onclick="setFilter(this,'leafy')">Leafy</div>
+    <div class="ftab" onclick="setFilter(this,'nonveg')">Non-Veg</div>
+    <div class="ftab" onclick="setFilter(this,'fruits')">Fruits</div>
+    <div class="ftab" onclick="setFilter(this,'junk')">Junk</div>
+    <div class="ftab" onclick="setFilter(this,'others')">Others</div>
+  </div>
+  <div class="fgrid" id="fgrid"></div>
+</section>
+
+<!-- PAGE 2: BLUEPRINT -->
+<section class="page" id="page-bp">
+  <div class="ph">
+    <div class="pt">MY BLUEPRINT</div>
+    <div class="ps">Precision nutrition targets calibrated to your physiology & activity level</div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="ct">⚙️ Profile Configuration</div>
+        <div class="frow">
+          <div class="fg"><label class="flbl">Age (years)</label><input type="number" class="fi" id="bp-age" placeholder="25" min="10" max="100"></div>
+          <div class="fg"><label class="flbl">Sex</label><select class="fs" id="bp-sex"><option value="male">Male</option><option value="female">Female</option></select></div>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="flbl">Weight (kg)</label><input type="number" class="fi" id="bp-wt" placeholder="70"></div>
+          <div class="fg"><label class="flbl">Height (cm)</label><input type="number" class="fi" id="bp-ht" placeholder="170"></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <label class="flbl" style="margin-bottom:8px;display:block">Activity Level</label>
+          <div class="actgrid">
+            <div class="actcard sel" data-lv="1.2" onclick="pickAct(this)"><div class="acticon">🛋️</div><div class="actn">Sedentary</div><div class="actd">Desk all day, no exercise</div></div>
+            <div class="actcard" data-lv="1.375" onclick="pickAct(this)"><div class="acticon">💼</div><div class="actn">Corporate</div><div class="actd">Office work, occasional walks</div></div>
+            <div class="actcard" data-lv="1.55" onclick="pickAct(this)"><div class="acticon">🚶</div><div class="actn">Active</div><div class="actd">Walks + 10–20 min workout</div></div>
+            <div class="actcard" data-lv="1.725" onclick="pickAct(this)"><div class="acticon">🏋️</div><div class="actn">Athletic</div><div class="actd">Intense 4–6×/week training</div></div>
+          </div>
+        </div>
+        <button class="btn btn-o" style="width:100%" onclick="calcBP()">⚡ CALCULATE MY BLUEPRINT</button>
+      </div>
+    </div>
+    <div id="bp-right" style="display:none">
+      <div class="card">
+        <div class="ct">⚡ Energy System</div>
+        <div class="rsgrid" id="bp-energy"></div>
+      </div>
+      <div class="card">
+        <div class="ct">🔬 Daily Macro Targets</div>
+        <div id="bp-macros"></div>
+      </div>
+    </div>
+  </div>
+  <div id="bp-micro" style="display:none">
+    <div class="card">
+      <div class="ct">💊 Micronutrient Requirements</div>
+      <div class="stabs">
+        <div class="stab on" onclick="mTab(this,'bpvit')">Vitamins</div>
+        <div class="stab" onclick="mTab(this,'bpmin')">Minerals</div>
+      </div>
+      <div id="bpvit" class="scont on"></div>
+      <div id="bpmin" class="scont"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 3: TRACKER -->
+<section class="page" id="page-track">
+  <div class="ph">
+    <div class="pt">DAILY CORE</div>
+    <div class="ps">Log intake · track deficits · optimize tomorrow</div>
+  </div>
+  <div id="pw-warn" class="warnbox" style="display:none">⚠️ No profile set. Go to <b>My Blueprint</b> to unlock accurate tracking.</div>
+  <div class="dnav">
+    <button class="dbtn" onclick="chDate(-1)">←</button>
+    <div class="ddisp" id="t-date"></div>
+    <button class="dbtn" onclick="chDate(1)">→</button>
+    <button class="btn" style="padding:5px 12px;font-size:7px" onclick="goToday()">TODAY</button>
+  </div>
+  <div class="sbar">
+    <div class="sbox"><div class="sv" id="st-cal" style="color:var(--cyan)">0</div><div class="sl">Cal In</div></div>
+    <div class="sbox"><div class="sv" id="st-burn" style="color:var(--orange)">0</div><div class="sl">Cal Burned</div></div>
+    <div class="sbox"><div class="sv" id="st-net" style="color:var(--green)">0</div><div class="sl">Net Cal</div></div>
+    <div class="sbox"><div class="sv" id="st-pro" style="color:var(--textb)">0g</div><div class="sl">Protein</div></div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="ct">➕ Log Food</div>
+        <div class="acwrap">
+          <input type="text" class="srchi" id="t-fsearch" placeholder="Search food to add…" autocomplete="off" oninput="acSearch(this.value)" style="margin:0">
+          <div class="aclist" id="aclist"></div>
+        </div>
+        <div class="frow" style="margin-top:9px">
+          <div class="fg" style="margin:0"><label class="flbl">Quantity (g or ml)</label><input type="number" class="fi" id="t-qty" value="100" min="1"></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn btn-g" style="width:100%;padding:9px" onclick="addFood()">ADD +</button></div>
+        </div>
+        <div id="t-preview" style="margin-top:6px;font-size:9px;color:var(--textm);min-height:14px"></div>
+      </div>
+      <div class="card">
+        <div class="ct">🔥 Log Activity</div>
+        <div class="frow">
+          <div class="fg">
+            <label class="flbl">Activity</label>
+            <select class="fs" id="t-atype" onchange="actTypeChange()">
+              <option value="steps">Walking (steps)</option>
+              <option value="walk">Brisk Walk (min)</option>
+              <option value="run">Running (min)</option>
+              <option value="gym">Gym/Weights (min)</option>
+              <option value="cycle">Cycling (min)</option>
+              <option value="swim">Swimming (min)</option>
+              <option value="yoga">Yoga (min)</option>
+              <option value="hiit">HIIT (min)</option>
+            </select>
+          </div>
+          <div class="fg"><label class="flbl" id="t-albl">Steps Count</label><input type="number" class="fi" id="t-aval" placeholder="5000"></div>
+        </div>
+        <button class="btn btn-o" style="width:100%" onclick="addAct()">LOG ACTIVITY</button>
+      </div>
+      <div class="card" id="def-card" style="display:none">
+        <div class="ct">📋 Yesterday's Deficit → Today's Fix</div>
+        <div id="def-list"></div>
+        <div class="div"></div>
+        <div class="ct" style="margin-top:0;margin-bottom:9px">💡 Suggested Foods to Cover It</div>
+        <div id="sug-list"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="ct">📋 Today's Log</div>
+        <div id="foodlog"><div style="color:var(--textm);font-size:10px;text-align:center;padding:16px 0">No foods logged yet</div></div>
+        <div id="actlog"></div>
+      </div>
+      <div class="card">
+        <div class="ct">📊 Nutrient Progress</div>
+        <div class="stabs">
+          <div class="stab on" onclick="tTab(this,'tmac')">Macros</div>
+          <div class="stab" onclick="tTab(this,'tvit')">Vitamins</div>
+          <div class="stab" onclick="tTab(this,'tmin')">Minerals</div>
+          <div class="stab" onclick="tTab(this,'twk')">7-Day</div>
+        </div>
+        <div id="tmac" class="scont on" style="max-height:400px;overflow-y:auto;padding-right:4px"></div>
+        <div id="tvit" class="scont" style="max-height:400px;overflow-y:auto;padding-right:4px"></div>
+        <div id="tmin" class="scont" style="max-height:400px;overflow-y:auto;padding-right:4px"></div>
+        <div id="twk" class="scont" style="max-height:400px;overflow-y:auto;padding-right:4px">
+          <div style="font-size:9px;color:var(--textm);margin-bottom:10px">7-day micronutrient totals vs 7× daily requirement</div>
+          <div id="wk-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-ov" id="mover" onclick="closeMod(event)">
+  <div class="modal" id="mpanel">
+    <div class="mcls" onclick="document.getElementById('mover').classList.remove('open')">✕</div>
+    <div id="mcontent"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// FOOD DATABASE (per 100g)
+// n: {cal,pro,carb,fat,fib,wat, va,vb1,vb2,vb3,vb5,vb6,vb7,vb9,vb12,vc,vd,ve,vk,
+//     ca,fe,mg,ph,k,na,zn,cu,mn,se,io,cr,mo,fl,cl}
+// ══════════════════════════════════
+const DB = {
+  idli:{name:"Idli",cat:"morning",srv:30,unit:"piece",n:{cal:58,pro:2,carb:12,fat:0.4,fib:0.5,wat:70,va:0,vb1:.04,vb2:.02,vb3:.4,vb5:.3,vb6:.05,vb7:2,vb9:12,vb12:0,vc:0,vd:0,ve:.1,vk:.2,ca:17,fe:.5,mg:12,ph:35,k:45,na:180,zn:.3,cu:.05,mn:.3,se:3,io:3,cr:1,mo:5,fl:.01,cl:100}},
+  dosa:{name:"Dosa",cat:"morning",srv:120,unit:"piece",n:{cal:168,pro:3.4,carb:26,fat:5.5,fib:.5,wat:50,va:0,vb1:.06,vb2:.03,vb3:.6,vb5:.4,vb6:.06,vb7:2,vb9:14,vb12:0,vc:0,vd:0,ve:.2,vk:.5,ca:20,fe:.9,mg:15,ph:50,k:60,na:250,zn:.5,cu:.1,mn:.5,se:5,io:3,cr:1,mo:5,fl:.01,cl:150}},
+  poori:{name:"Poori",cat:"morning",srv:50,unit:"piece",n:{cal:336,pro:6,carb:42,fat:16,fib:2,wat:25,va:0,vb1:.2,vb2:.07,vb3:1.5,vb5:.5,vb6:.1,vb7:3,vb9:30,vb12:0,vc:0,vd:0,ve:.3,vk:1.5,ca:25,fe:2,mg:20,ph:70,k:80,na:400,zn:.7,cu:.1,mn:.7,se:8,io:4,cr:1,mo:8,fl:.01,cl:200}},
+  vada:{name:"Medu Vada",cat:"morning",srv:50,unit:"piece",n:{cal:322,pro:8,carb:37,fat:15,fib:2,wat:30,va:0,vb1:.15,vb2:.05,vb3:1.2,vb5:.4,vb6:.1,vb7:4,vb9:50,vb12:0,vc:.5,vd:0,ve:.5,vk:2,ca:30,fe:2.5,mg:35,ph:90,k:100,na:300,zn:1,cu:.2,mn:1.2,se:6,io:3,cr:2,mo:10,fl:.01,cl:180}},
+  sambar:{name:"Sambar",cat:"morning",srv:150,unit:"katori",n:{cal:42,pro:2.8,carb:5,fat:1,fib:2,wat:78,va:60,vb1:.08,vb2:.04,vb3:.8,vb5:.3,vb6:.1,vb7:2,vb9:25,vb12:0,vc:5,vd:0,ve:.5,vk:4,ca:30,fe:1.5,mg:20,ph:55,k:120,na:380,zn:.5,cu:.1,mn:.4,se:4,io:3,cr:2,mo:8,fl:.01,cl:200}},
+  chutney:{name:"Coconut Chutney",cat:"morning",srv:30,unit:"tbsp",n:{cal:150,pro:1.5,carb:6,fat:14,fib:2,wat:55,va:0,vb1:.04,vb2:.02,vb3:.4,vb5:.2,vb6:.06,vb7:1,vb9:8,vb12:0,vc:2,vd:0,ve:.3,vk:1,ca:12,fe:.5,mg:15,ph:40,k:80,na:180,zn:.3,cu:.1,mn:.4,se:2,io:2,cr:1,mo:3,fl:.01,cl:100}},
+  egg:{name:"Boiled Egg",cat:"morning",srv:50,unit:"piece",n:{cal:155,pro:13,carb:1.1,fat:11,fib:0,wat:75,va:149,vb1:.04,vb2:.46,vb3:.1,vb5:1.4,vb6:.17,vb7:10,vb9:44,vb12:1.1,vc:0,vd:2,ve:1,vk:.3,ca:50,fe:1.8,mg:10,ph:170,k:126,na:124,zn:1.3,cu:.1,mn:.04,se:30,io:24,cr:2,mo:6,fl:.05,cl:177}},
+  egg_bhurji:{name:"Egg Bhurji",cat:"morning",srv:100,unit:"serving",n:{cal:185,pro:11,carb:4,fat:13,fib:.5,wat:65,va:180,vb1:.05,vb2:.35,vb3:.9,vb5:1,vb6:.2,vb7:8,vb9:38,vb12:.9,vc:5,vd:1.5,ve:1.5,vk:5,ca:60,fe:2,mg:14,ph:160,k:140,na:380,zn:1.2,cu:.1,mn:.1,se:22,io:18,cr:2,mo:5,fl:.05,cl:200}},
+  wheat_roti:{name:"Wheat Roti",cat:"morning",srv:35,unit:"piece",n:{cal:297,pro:8.5,carb:57,fat:3.5,fib:5,wat:14,va:0,vb1:.2,vb2:.1,vb3:3.5,vb5:.9,vb6:.3,vb7:4,vb9:38,vb12:0,vc:0,vd:0,ve:.8,vk:.5,ca:34,fe:3.5,mg:90,ph:290,k:360,na:8,zn:2,cu:.3,mn:2.5,se:35,io:3,cr:2,mo:25,fl:.05,cl:50}},
+  upma:{name:"Upma",cat:"morning",srv:150,unit:"serving",n:{cal:210,pro:4.5,carb:30,fat:7,fib:2,wat:55,va:20,vb1:.1,vb2:.06,vb3:1.2,vb5:.4,vb6:.1,vb7:3,vb9:18,vb12:0,vc:4,vd:0,ve:.5,vk:3,ca:25,fe:1.2,mg:25,ph:80,k:110,na:320,zn:.7,cu:.1,mn:.6,se:5,io:3,cr:2,mo:6,fl:.01,cl:200}},
+  bhindi:{name:"Bhindi (Okra)",cat:"morning",srv:100,unit:"serving",n:{cal:33,pro:1.9,carb:7,fat:.2,fib:3.2,wat:89,va:36,vb1:.2,vb2:.06,vb3:1,vb5:.245,vb6:.215,vb7:3,vb9:60,vb12:0,vc:23,vd:0,ve:.36,vk:31.3,ca:82,fe:.62,mg:57,ph:61,k:299,na:7,zn:.58,cu:.09,mn:.99,se:.7,io:3,cr:1,mo:5,fl:.02,cl:50}},
+  aloo:{name:"Aloo Sabzi",cat:"morning",srv:100,unit:"serving",n:{cal:110,pro:2,carb:20,fat:3,fib:2,wat:68,va:5,vb1:.12,vb2:.04,vb3:1.8,vb5:.4,vb6:.3,vb7:1,vb9:20,vb12:0,vc:14,vd:0,ve:.1,vk:2.5,ca:18,fe:1,mg:22,ph:55,k:420,na:180,zn:.4,cu:.1,mn:.2,se:.4,io:3,cr:3,mo:5,fl:.02,cl:100}},
+  cabbage:{name:"Cabbage Sabzi",cat:"morning",srv:100,unit:"serving",n:{cal:50,pro:2,carb:8,fat:1,fib:2.5,wat:78,va:16,vb1:.06,vb2:.04,vb3:.4,vb5:.2,vb6:.1,vb7:1,vb9:43,vb12:0,vc:36,vd:0,ve:.1,vk:76,ca:40,fe:.47,mg:12,ph:26,k:170,na:210,zn:.18,cu:.02,mn:.16,se:.3,io:3,cr:1,mo:6,fl:.02,cl:130}},
+  cauliflower:{name:"Cauliflower Sabzi",cat:"morning",srv:100,unit:"serving",n:{cal:55,pro:2.5,carb:8,fat:1.5,fib:2,wat:76,va:4,vb1:.08,vb2:.05,vb3:.7,vb5:.7,vb6:.2,vb7:1.5,vb9:57,vb12:0,vc:48,vd:0,ve:.1,vk:16,ca:22,fe:.44,mg:15,ph:44,k:299,na:200,zn:.27,cu:.04,mn:.16,se:.6,io:3,cr:2,mo:5,fl:.02,cl:130}},
+  keema:{name:"Keema (Minced Meat)",cat:"morning",srv:100,unit:"serving",n:{cal:218,pro:18,carb:4,fat:14,fib:.5,wat:62,va:18,vb1:.1,vb2:.2,vb3:4.5,vb5:.5,vb6:.3,vb7:3,vb9:15,vb12:2.5,vc:3,vd:.2,ve:.5,vk:4,ca:18,fe:3,mg:22,ph:200,k:320,na:380,zn:3.5,cu:.1,mn:.1,se:18,io:5,cr:2,mo:4,fl:.05,cl:200}},
+  mutton_marag:{name:"Mutton Marag",cat:"morning",srv:150,unit:"serving",n:{cal:180,pro:16,carb:3,fat:11,fib:.5,wat:65,va:20,vb1:.1,vb2:.22,vb3:5,vb5:.5,vb6:.3,vb7:3,vb9:12,vb12:2.8,vc:2,vd:.2,ve:.5,vk:3,ca:22,fe:2.5,mg:18,ph:180,k:300,na:450,zn:3.5,cu:.1,mn:.1,se:16,io:5,cr:2,mo:4,fl:.05,cl:220}},
+  ugrani:{name:"Ugrani (Broken Wheat Upma)",cat:"morning",srv:150,unit:"serving",n:{cal:200,pro:5,carb:38,fat:4,fib:4,wat:52,va:10,vb1:.15,vb2:.07,vb3:1.5,vb5:.5,vb6:.15,vb7:3,vb9:22,vb12:0,vc:2,vd:0,ve:.4,vk:2,ca:28,fe:1.8,mg:40,ph:120,k:130,na:290,zn:.9,cu:.15,mn:1,se:12,io:3,cr:2,mo:15,fl:.02,cl:160}},
+  rice:{name:"Cooked Rice",cat:"rice",srv:200,unit:"katori",n:{cal:130,pro:2.7,carb:28,fat:.3,fib:.4,wat:68,va:0,vb1:.02,vb2:.01,vb3:.4,vb5:.3,vb6:.05,vb7:.5,vb9:3,vb12:0,vc:0,vd:0,ve:.1,vk:.2,ca:10,fe:.2,mg:12,ph:43,k:35,na:1,zn:.5,cu:.07,mn:.5,se:7.5,io:1,cr:1,mo:5,fl:.02,cl:20}},
+  bagara_rice:{name:"Bagara Rice",cat:"rice",srv:200,unit:"katori",n:{cal:180,pro:3,carb:35,fat:4,fib:.8,wat:58,va:5,vb1:.05,vb2:.03,vb3:.8,vb5:.3,vb6:.08,vb7:1,vb9:8,vb12:0,vc:1,vd:0,ve:.3,vk:2,ca:20,fe:.8,mg:18,ph:60,k:80,na:220,zn:.6,cu:.1,mn:.6,se:8,io:2,cr:1,mo:6,fl:.02,cl:120}},
+  toor_dal:{name:"Toor Dal",cat:"dal",srv:150,unit:"katori",n:{cal:118,pro:7,carb:20,fat:.4,fib:4,wat:69,va:4,vb1:.1,vb2:.05,vb3:.9,vb5:.4,vb6:.1,vb7:4,vb9:110,vb12:0,vc:1,vd:0,ve:.1,vk:2,ca:28,fe:1.4,mg:38,ph:110,k:200,na:300,zn:.8,cu:.2,mn:.4,se:3,io:3,cr:2,mo:50,fl:.02,cl:150}},
+  moong_dal:{name:"Moong Dal",cat:"dal",srv:150,unit:"katori",n:{cal:104,pro:7,carb:18,fat:.4,fib:4,wat:70,va:6,vb1:.16,vb2:.06,vb3:.9,vb5:.4,vb6:.1,vb7:4,vb9:160,vb12:0,vc:1.5,vd:0,ve:.15,vk:3,ca:32,fe:1.4,mg:45,ph:100,k:210,na:240,zn:.9,cu:.2,mn:.5,se:2.5,io:3,cr:2,mo:50,fl:.02,cl:140}},
+  urad_dal:{name:"Urad Dal",cat:"dal",srv:150,unit:"katori",n:{cal:116,pro:8,carb:20,fat:.6,fib:3.5,wat:68,va:3,vb1:.25,vb2:.06,vb3:1.5,vb5:.5,vb6:.2,vb7:4,vb9:70,vb12:0,vc:0,vd:0,ve:.1,vk:1.5,ca:50,fe:2.5,mg:60,ph:140,k:200,na:280,zn:1.5,cu:.3,mn:.8,se:3,io:3,cr:2,mo:50,fl:.02,cl:160}},
+  masoor_dal:{name:"Masoor Dal",cat:"dal",srv:150,unit:"katori",n:{cal:116,pro:9,carb:20,fat:.4,fib:4,wat:68,va:8,vb1:.2,vb2:.08,vb3:1.4,vb5:.6,vb6:.2,vb7:3,vb9:180,vb12:0,vc:2,vd:0,ve:.1,vk:2,ca:35,fe:3.5,mg:45,ph:125,k:230,na:300,zn:1.5,cu:.25,mn:.5,se:2.8,io:3,cr:2,mo:55,fl:.02,cl:160}},
+  chana_dal:{name:"Chana Dal",cat:"dal",srv:150,unit:"katori",n:{cal:164,pro:9,carb:28,fat:2.5,fib:6,wat:58,va:6,vb1:.18,vb2:.07,vb3:.9,vb5:.6,vb6:.2,vb7:3,vb9:130,vb12:0,vc:1,vd:0,ve:.2,vk:2,ca:45,fe:2.8,mg:50,ph:155,k:250,na:310,zn:1.5,cu:.3,mn:.8,se:3,io:3,cr:2,mo:40,fl:.02,cl:170}},
+  mixed_dal:{name:"Mixed Dal",cat:"dal",srv:150,unit:"katori",n:{cal:120,pro:7.5,carb:20,fat:.5,fib:4,wat:68,va:6,vb1:.17,vb2:.06,vb3:1,vb5:.5,vb6:.15,vb7:3.5,vb9:130,vb12:0,vc:1,vd:0,ve:.12,vk:2,ca:38,fe:2.2,mg:48,ph:120,k:220,na:290,zn:1.1,cu:.25,mn:.6,se:3,io:3,cr:2,mo:48,fl:.02,cl:155}},
+  dalcha:{name:"Dalcha",cat:"dal",srv:150,unit:"katori",n:{cal:135,pro:8,carb:16,fat:5,fib:3,wat:64,va:25,vb1:.12,vb2:.07,vb3:1.1,vb5:.5,vb6:.15,vb7:3,vb9:90,vb12:.3,vc:4,vd:.1,ve:.5,vk:5,ca:40,fe:2.5,mg:35,ph:140,k:280,na:420,zn:1.5,cu:.2,mn:.5,se:5,io:4,cr:2,mo:30,fl:.02,cl:200}},
+  rajma:{name:"Rajma",cat:"beans",srv:150,unit:"katori",n:{cal:127,pro:8.7,carb:22,fat:.5,fib:6,wat:62,va:8,vb1:.16,vb2:.06,vb3:1.2,vb5:.4,vb6:.2,vb7:3,vb9:130,vb12:0,vc:1.2,vd:0,ve:.1,vk:8.4,ca:50,fe:2.8,mg:45,ph:140,k:400,na:290,zn:1.4,cu:.3,mn:.5,se:1.5,io:3,cr:2,mo:50,fl:.02,cl:160}},
+  chole:{name:"Chole",cat:"beans",srv:150,unit:"katori",n:{cal:164,pro:9,carb:27,fat:2.5,fib:8,wat:60,va:4,vb1:.2,vb2:.1,vb3:.7,vb5:.6,vb6:.5,vb7:3,vb9:172,vb12:0,vc:1,vd:0,ve:.4,vk:9,ca:49,fe:2.5,mg:48,ph:168,k:290,na:320,zn:1.5,cu:.35,mn:.8,se:3.5,io:3,cr:2,mo:40,fl:.02,cl:180}},
+  kala_chana:{name:"Kala Chana",cat:"beans",srv:150,unit:"katori",n:{cal:164,pro:9,carb:28,fat:2,fib:8,wat:59,va:3,vb1:.2,vb2:.1,vb3:.9,vb5:.6,vb6:.5,vb7:3,vb9:160,vb12:0,vc:.5,vd:0,ve:.4,vk:6,ca:58,fe:3,mg:50,ph:160,k:310,na:300,zn:1.5,cu:.35,mn:.9,se:3,io:3,cr:2,mo:40,fl:.02,cl:180}},
+  lobia:{name:"Lobia (Black-eyed Peas)",cat:"beans",srv:150,unit:"katori",n:{cal:116,pro:7.7,carb:21,fat:.5,fib:6,wat:65,va:6,vb1:.22,vb2:.09,vb3:.9,vb5:.4,vb6:.1,vb7:2,vb9:210,vb12:0,vc:.5,vd:0,ve:.3,vk:1,ca:40,fe:2.5,mg:54,ph:156,k:278,na:260,zn:1.5,cu:.3,mn:.5,se:3.5,io:3,cr:2,mo:50,fl:.02,cl:150}},
+  whole_moong:{name:"Whole Moong",cat:"beans",srv:150,unit:"katori",n:{cal:105,pro:7,carb:19,fat:.4,fib:4,wat:70,va:5,vb1:.16,vb2:.06,vb3:.9,vb5:.4,vb6:.1,vb7:4,vb9:160,vb12:0,vc:1.5,vd:0,ve:.15,vk:3,ca:30,fe:1.8,mg:45,ph:100,k:200,na:240,zn:.9,cu:.2,mn:.5,se:2.5,io:3,cr:2,mo:50,fl:.02,cl:140}},
+  gongura:{name:"Gongura (Sorrel)",cat:"leafy",srv:100,unit:"serving",n:{cal:32,pro:2.5,carb:5,fat:.4,fib:2,wat:87,va:135,vb1:.05,vb2:.2,vb3:.8,vb5:.3,vb6:.2,vb7:2,vb9:120,vb12:0,vc:29,vd:0,ve:1.5,vk:30,ca:120,fe:2.5,mg:60,ph:55,k:320,na:12,zn:.5,cu:.15,mn:.5,se:1.5,io:4,cr:2,mo:10,fl:.02,cl:50}},
+  palak:{name:"Palak (Spinach)",cat:"leafy",srv:100,unit:"serving",n:{cal:23,pro:2.9,carb:3.6,fat:.4,fib:2.2,wat:91,va:469,vb1:.08,vb2:.19,vb3:.7,vb5:.07,vb6:.2,vb7:1,vb9:194,vb12:0,vc:28,vd:0,ve:2,vk:483,ca:99,fe:2.7,mg:79,ph:49,k:558,na:79,zn:.5,cu:.13,mn:.9,se:1,io:3,cr:2,mo:10,fl:.02,cl:50}},
+  kulfa:{name:"Kulfa (Purslane)",cat:"leafy",srv:100,unit:"serving",n:{cal:20,pro:2,carb:3.4,fat:.4,fib:1,wat:92,va:66,vb1:.05,vb2:.11,vb3:.5,vb5:.3,vb6:.1,vb7:1,vb9:12,vb12:0,vc:21,vd:0,ve:12.2,vk:.07,ca:65,fe:2,mg:68,ph:44,k:494,na:45,zn:.17,cu:.11,mn:.3,se:.9,io:2,cr:1,mo:5,fl:.02,cl:30}},
+  chukka:{name:"Chukka (Sour Greens)",cat:"leafy",srv:100,unit:"serving",n:{cal:30,pro:2,carb:5,fat:.3,fib:2,wat:89,va:100,vb1:.05,vb2:.15,vb3:.6,vb5:.2,vb6:.15,vb7:1.5,vb9:100,vb12:0,vc:25,vd:0,ve:1.5,vk:250,ca:100,fe:2.2,mg:55,ph:45,k:300,na:10,zn:.4,cu:.12,mn:.5,se:1,io:3,cr:2,mo:8,fl:.02,cl:40}},
+  amaranth:{name:"Amaranth (Thotakura)",cat:"leafy",srv:100,unit:"serving",n:{cal:36,pro:3.5,carb:5,fat:.5,fib:2,wat:86,va:292,vb1:.05,vb2:.2,vb3:.66,vb5:.14,vb6:.2,vb7:1,vb9:85,vb12:0,vc:43,vd:0,ve:1.5,vk:1140,ca:215,fe:2.3,mg:55,ph:50,k:611,na:20,zn:.9,cu:.16,mn:.9,se:1,io:3,cr:1,mo:10,fl:.02,cl:40}},
+  lal_maath:{name:"Lal Maath (Red Amaranth)",cat:"leafy",srv:100,unit:"serving",n:{cal:35,pro:3.2,carb:5,fat:.5,fib:2,wat:86,va:300,vb1:.05,vb2:.2,vb3:.6,vb5:.14,vb6:.2,vb7:1,vb9:88,vb12:0,vc:40,vd:0,ve:1.5,vk:1100,ca:210,fe:2.4,mg:56,ph:48,k:600,na:18,zn:.9,cu:.16,mn:.9,se:1,io:3,cr:1,mo:10,fl:.02,cl:38}},
+  chinta_chiguru:{name:"Chinta Chiguru (Tamarind Leaves)",cat:"leafy",srv:100,unit:"serving",n:{cal:38,pro:2,carb:7,fat:.5,fib:2,wat:84,va:150,vb1:.08,vb2:.15,vb3:.5,vb5:.2,vb6:.1,vb7:1,vb9:80,vb12:0,vc:18,vd:0,ve:1,vk:40,ca:120,fe:2.5,mg:70,ph:50,k:250,na:20,zn:.5,cu:.15,mn:.6,se:1,io:3,cr:1,mo:8,fl:.02,cl:40}},
+  chicken_curry:{name:"Chicken Curry",cat:"nonveg",srv:150,unit:"serving",n:{cal:175,pro:19,carb:3.5,fat:9,fib:.5,wat:63,va:50,vb1:.1,vb2:.15,vb3:7,vb5:.8,vb6:.5,vb7:3,vb9:15,vb12:.5,vc:3,vd:.1,ve:.5,vk:5,ca:25,fe:1.5,mg:24,ph:200,k:280,na:450,zn:2,cu:.1,mn:.1,se:18,io:6,cr:2,mo:4,fl:.05,cl:250}},
+  kali_mirchi_chicken:{name:"Kali Mirchi Chicken",cat:"nonveg",srv:150,unit:"serving",n:{cal:185,pro:20,carb:2,fat:10,fib:.5,wat:62,va:40,vb1:.1,vb2:.15,vb3:7,vb5:.8,vb6:.5,vb7:3,vb9:13,vb12:.5,vc:2,vd:.1,ve:.5,vk:4,ca:22,fe:1.6,mg:25,ph:205,k:290,na:480,zn:2.2,cu:.1,mn:.12,se:19,io:6,cr:2,mo:4,fl:.05,cl:260}},
+  chicken_korma:{name:"Chicken Korma",cat:"nonveg",srv:150,unit:"serving",n:{cal:220,pro:17,carb:5,fat:14,fib:.5,wat:59,va:60,vb1:.08,vb2:.14,vb3:5.5,vb5:.7,vb6:.4,vb7:3,vb9:12,vb12:.4,vc:2,vd:.1,ve:1,vk:5,ca:40,fe:1.4,mg:22,ph:185,k:260,na:500,zn:1.8,cu:.1,mn:.1,se:16,io:6,cr:2,mo:4,fl:.05,cl:260}},
+  mutton_curry:{name:"Mutton Curry",cat:"nonveg",srv:150,unit:"serving",n:{cal:210,pro:18,carb:3,fat:13,fib:.5,wat:62,va:30,vb1:.1,vb2:.2,vb3:6,vb5:.8,vb6:.3,vb7:3,vb9:14,vb12:2.5,vc:2,vd:.2,ve:.8,vk:4,ca:20,fe:3,mg:22,ph:200,k:310,na:470,zn:4,cu:.1,mn:.1,se:18,io:5,cr:2,mo:4,fl:.05,cl:240}},
+  dalcha_nonveg:{name:"Dalcha with Meat",cat:"nonveg",srv:150,unit:"serving",n:{cal:155,pro:12,carb:14,fat:6,fib:3,wat:63,va:25,vb1:.12,vb2:.12,vb3:3.5,vb5:.6,vb6:.25,vb7:3,vb9:80,vb12:1.2,vc:3,vd:.1,ve:.5,vk:5,ca:38,fe:3,mg:35,ph:180,k:310,na:450,zn:2.5,cu:.2,mn:.4,se:10,io:4,cr:2,mo:20,fl:.03,cl:220}},
+  onion_chicken:{name:"Onion Chicken",cat:"nonveg",srv:150,unit:"serving",n:{cal:190,pro:18,carb:6,fat:10,fib:.8,wat:61,va:30,vb1:.1,vb2:.14,vb3:6.5,vb5:.7,vb6:.5,vb7:3,vb9:18,vb12:.5,vc:5,vd:.1,ve:.5,vk:4,ca:28,fe:1.5,mg:24,ph:195,k:295,na:440,zn:1.9,cu:.1,mn:.12,se:17,io:6,cr:2,mo:4,fl:.05,cl:250}},
+  khoopre_salan:{name:"Khoopre Salan",cat:"others",srv:100,unit:"serving",n:{cal:180,pro:2,carb:6,fat:17,fib:2,wat:68,va:0,vb1:.04,vb2:.02,vb3:.5,vb5:.2,vb6:.06,vb7:1,vb9:8,vb12:0,vc:1,vd:0,ve:.5,vk:1,ca:15,fe:.8,mg:20,ph:45,k:100,na:250,zn:.3,cu:.1,mn:.5,se:2,io:2,cr:1,mo:4,fl:.01,cl:140}},
+  kadhi:{name:"Kadhi",cat:"others",srv:150,unit:"katori",n:{cal:85,pro:3,carb:10,fat:3.5,fib:1,wat:75,va:40,vb1:.04,vb2:.1,vb3:.3,vb5:.4,vb6:.06,vb7:2,vb9:12,vb12:.3,vc:1,vd:.1,ve:.5,vk:2,ca:130,fe:.5,mg:14,ph:100,k:120,na:380,zn:.6,cu:.04,mn:.05,se:3,io:8,cr:1,mo:3,fl:.02,cl:200}},
+  curd:{name:"Curd (Dahi)",cat:"others",srv:150,unit:"katori",n:{cal:61,pro:3.5,carb:5,fat:3,fib:0,wat:87,va:27,vb1:.04,vb2:.14,vb3:.1,vb5:.4,vb6:.06,vb7:2,vb9:11,vb12:.5,vc:.5,vd:.1,ve:.1,vk:.2,ca:120,fe:.07,mg:12,ph:95,k:155,na:70,zn:.6,cu:.01,mn:.01,se:3,io:21,cr:1,mo:3,fl:.02,cl:100}},
+  fish:{name:"Fish Curry",cat:"others",srv:150,unit:"serving",n:{cal:145,pro:20,carb:2,fat:6,fib:0,wat:70,va:60,vb1:.1,vb2:.1,vb3:6,vb5:.8,vb6:.5,vb7:3,vb9:15,vb12:1.5,vc:2,vd:4.5,ve:.8,vk:2,ca:35,fe:1.2,mg:30,ph:220,k:400,na:380,zn:.8,cu:.05,mn:.05,se:35,io:25,cr:2,mo:4,fl:.1,cl:200}},
+  tomato_curry:{name:"Tomato Curry",cat:"others",srv:150,unit:"serving",n:{cal:55,pro:1.5,carb:8,fat:2,fib:2,wat:82,va:60,vb1:.07,vb2:.04,vb3:.8,vb5:.3,vb6:.15,vb7:2,vb9:25,vb12:0,vc:18,vd:0,ve:.8,vk:10,ca:20,fe:.8,mg:15,ph:35,k:280,na:250,zn:.2,cu:.08,mn:.15,se:.5,io:2,cr:1,mo:4,fl:.02,cl:140}},
+  banana:{name:"Banana",cat:"fruits",srv:100,unit:"piece",n:{cal:89,pro:1.1,carb:23,fat:.3,fib:2.6,wat:75,va:3,vb1:.03,vb2:.07,vb3:.67,vb5:.33,vb6:.37,vb7:2,vb9:20,vb12:0,vc:8.7,vd:0,ve:.1,vk:.5,ca:5,fe:.26,mg:27,ph:22,k:358,na:1,zn:.15,cu:.08,mn:.27,se:1,io:1,cr:3,mo:3,fl:.02,cl:30}},
+  apple:{name:"Apple",cat:"fruits",srv:182,unit:"piece",n:{cal:52,pro:.26,carb:14,fat:.17,fib:2.4,wat:86,va:3,vb1:.02,vb2:.03,vb3:.1,vb5:.06,vb6:.04,vb7:1.5,vb9:3,vb12:0,vc:4.6,vd:0,ve:.18,vk:2.2,ca:6,fe:.12,mg:5,ph:11,k:107,na:1,zn:.04,cu:.03,mn:.04,se:.1,io:1,cr:1,mo:1,fl:.02,cl:10}},
+  orange:{name:"Orange",cat:"fruits",srv:130,unit:"piece",n:{cal:47,pro:.94,carb:12,fat:.12,fib:2.4,wat:87,va:11,vb1:.1,vb2:.04,vb3:.3,vb5:.25,vb6:.06,vb7:1.5,vb9:30,vb12:0,vc:53,vd:0,ve:.18,vk:.1,ca:40,fe:.1,mg:10,ph:14,k:181,na:0,zn:.07,cu:.04,mn:.03,se:.5,io:1,cr:1,mo:2,fl:.02,cl:20}},
+  mango:{name:"Mango",cat:"fruits",srv:200,unit:"piece",n:{cal:60,pro:.82,carb:15,fat:.38,fib:1.6,wat:83,va:54,vb1:.03,vb2:.04,vb3:.67,vb5:.2,vb6:.12,vb7:2,vb9:14,vb12:0,vc:36,vd:0,ve:.9,vk:4.2,ca:11,fe:.16,mg:10,ph:14,k:168,na:1,zn:.09,cu:.11,mn:.06,se:.6,io:1,cr:1,mo:2,fl:.02,cl:20}},
+  papaya:{name:"Papaya",cat:"fruits",srv:150,unit:"serving",n:{cal:43,pro:.47,carb:11,fat:.26,fib:1.7,wat:88,va:47,vb1:.04,vb2:.05,vb3:.3,vb5:.2,vb6:.04,vb7:1.5,vb9:38,vb12:0,vc:62,vd:0,ve:.3,vk:2.6,ca:20,fe:.25,mg:21,ph:10,k:182,na:8,zn:.08,cu:.04,mn:.04,se:.6,io:1,cr:1,mo:2,fl:.02,cl:20}},
+  watermelon:{name:"Watermelon",cat:"fruits",srv:300,unit:"slice",n:{cal:30,pro:.61,carb:7.6,fat:.15,fib:.4,wat:91,va:28,vb1:.03,vb2:.02,vb3:.18,vb5:.22,vb6:.07,vb7:1,vb9:3,vb12:0,vc:8.1,vd:0,ve:.05,vk:.1,ca:7,fe:.24,mg:10,ph:11,k:112,na:1,zn:.1,cu:.04,mn:.04,se:.4,io:1,cr:1,mo:2,fl:.02,cl:20}},
+  guava:{name:"Guava",cat:"fruits",srv:100,unit:"piece",n:{cal:68,pro:2.6,carb:14,fat:.95,fib:5.4,wat:81,va:31,vb1:.07,vb2:.04,vb3:1.1,vb5:.45,vb6:.11,vb7:2,vb9:49,vb12:0,vc:228,vd:0,ve:.73,vk:2.2,ca:18,fe:.26,mg:22,ph:40,k:417,na:2,zn:.23,cu:.23,mn:.15,se:.6,io:1,cr:1,mo:5,fl:.02,cl:30}},
+  pomegranate:{name:"Pomegranate",cat:"fruits",srv:100,unit:"serving",n:{cal:83,pro:1.7,carb:19,fat:1.2,fib:4,wat:78,va:0,vb1:.07,vb2:.05,vb3:.29,vb5:.38,vb6:.08,vb7:2,vb9:38,vb12:0,vc:10,vd:0,ve:.6,vk:16.4,ca:10,fe:.3,mg:12,ph:36,k:236,na:3,zn:.35,cu:.16,mn:.12,se:.5,io:1,cr:1,mo:2,fl:.02,cl:30}},
+  grapes:{name:"Grapes",cat:"fruits",srv:100,unit:"serving",n:{cal:69,pro:.72,carb:18,fat:.16,fib:.9,wat:81,va:3,vb1:.07,vb2:.07,vb3:.19,vb5:.05,vb6:.09,vb7:1.5,vb9:2,vb12:0,vc:10,vd:0,ve:.19,vk:14.6,ca:10,fe:.36,mg:7,ph:20,k:191,na:2,zn:.07,cu:.13,mn:.07,se:.1,io:1,cr:1,mo:2,fl:.02,cl:20}},
+  chikoo:{name:"Chikoo (Sapota)",cat:"fruits",srv:100,unit:"piece",n:{cal:83,pro:.44,carb:20,fat:1.1,fib:5.3,wat:78,va:3,vb1:.06,vb2:.02,vb3:.2,vb5:.26,vb6:.04,vb7:1,vb9:14,vb12:0,vc:14,vd:0,ve:.1,vk:2,ca:21,fe:.8,mg:12,ph:12,k:193,na:12,zn:.1,cu:.08,mn:.1,se:.6,io:1,cr:1,mo:2,fl:.02,cl:20}},
+  sandwich:{name:"Veg Sandwich",cat:"junk",srv:120,unit:"piece",n:{cal:250,pro:7,carb:38,fat:7,fib:3,wat:40,va:20,vb1:.15,vb2:.08,vb3:2,vb5:.5,vb6:.1,vb7:3,vb9:40,vb12:.1,vc:4,vd:.1,ve:.5,vk:5,ca:80,fe:2,mg:25,ph:130,k:180,na:480,zn:.8,cu:.1,mn:.5,se:12,io:8,cr:2,mo:8,fl:.05,cl:280}},
+  shawarma:{name:"Chicken Shawarma",cat:"junk",srv:200,unit:"wrap",n:{cal:320,pro:18,carb:32,fat:12,fib:2,wat:45,va:30,vb1:.15,vb2:.14,vb3:6,vb5:.6,vb6:.4,vb7:3,vb9:30,vb12:.4,vc:3,vd:.1,ve:.5,vk:4,ca:80,fe:3,mg:30,ph:200,k:280,na:780,zn:2,cu:.1,mn:.3,se:18,io:8,cr:2,mo:4,fl:.05,cl:420}},
+  pani_puri:{name:"Pani Puri",cat:"junk",srv:60,unit:"6 pieces",n:{cal:230,pro:4,carb:38,fat:7,fib:2,wat:35,va:5,vb1:.08,vb2:.04,vb3:.8,vb5:.2,vb6:.06,vb7:1,vb9:20,vb12:0,vc:3,vd:0,ve:.2,vk:2,ca:25,fe:1.2,mg:15,ph:60,k:130,na:520,zn:.4,cu:.07,mn:.3,se:4,io:3,cr:1,mo:5,fl:.02,cl:300}},
+  chips:{name:"Chips",cat:"junk",srv:30,unit:"small pack",n:{cal:547,pro:7,carb:53,fat:35,fib:4,wat:2,va:0,vb1:.15,vb2:.05,vb3:3.4,vb5:.9,vb6:.3,vb7:1,vb9:36,vb12:0,vc:32,vd:0,ve:2,vk:3.5,ca:18,fe:1.6,mg:55,ph:135,k:1642,na:400,zn:.9,cu:.3,mn:.7,se:.6,io:3,cr:1,mo:3,fl:.1,cl:220}},
+  sweets:{name:"Indian Sweets",cat:"junk",srv:50,unit:"piece",n:{cal:380,pro:4,carb:60,fat:14,fib:.5,wat:15,va:30,vb1:.04,vb2:.1,vb3:.2,vb5:.2,vb6:.03,vb7:1,vb9:8,vb12:.2,vc:0,vd:.1,ve:.3,vk:.5,ca:90,fe:.4,mg:12,ph:80,k:100,na:100,zn:.5,cu:.05,mn:.1,se:2,io:6,cr:1,mo:2,fl:.02,cl:60}},
+  ice_cream:{name:"Ice Cream",cat:"junk",srv:100,unit:"scoop",n:{cal:207,pro:3.5,carb:24,fat:11,fib:0,wat:61,va:80,vb1:.04,vb2:.2,vb3:.1,vb5:.4,vb6:.05,vb7:2,vb9:5,vb12:.5,vc:.5,vd:.1,ve:.2,vk:.2,ca:128,fe:.09,mg:14,ph:105,k:200,na:80,zn:.6,cu:.02,mn:.01,se:2,io:14,cr:1,mo:2,fl:.02,cl:100}},
+  chocolate:{name:"Chocolate",cat:"junk",srv:40,unit:"bar",n:{cal:546,pro:5,carb:60,fat:32,fib:7,wat:1,va:8,vb1:.06,vb2:.07,vb3:.5,vb5:.5,vb6:.03,vb7:2,vb9:9,vb12:.3,vc:0,vd:.1,ve:1.5,vk:.4,ca:56,fe:3.1,mg:58,ph:87,k:330,na:15,zn:.6,cu:.5,mn:.5,se:3,io:2,cr:2,mo:3,fl:.1,cl:40}}
+};
+
+// ══════════════════════════════════
+// NUTRIENT META
+// ══════════════════════════════════
+const NMETA = {
+  cal:{name:"Calories",unit:"kcal",cat:"macro"},
+  pro:{name:"Protein",unit:"g",cat:"macro"},
+  carb:{name:"Carbohydrates",unit:"g",cat:"macro"},
+  fat:{name:"Fat",unit:"g",cat:"macro"},
+  fib:{name:"Fiber",unit:"g",cat:"macro"},
+  wat:{name:"Water",unit:"g",cat:"macro"},
+  va:{name:"Vitamin A",unit:"µg RAE",cat:"vit"},
+  vb1:{name:"Vitamin B1 (Thiamine)",unit:"mg",cat:"vit"},
+  vb2:{name:"Vitamin B2 (Riboflavin)",unit:"mg",cat:"vit"},
+  vb3:{name:"Vitamin B3 (Niacin)",unit:"mg",cat:"vit"},
+  vb5:{name:"Vitamin B5",unit:"mg",cat:"vit"},
+  vb6:{name:"Vitamin B6",unit:"mg",cat:"vit"},
+  vb7:{name:"Vitamin B7 (Biotin)",unit:"µg",cat:"vit"},
+  vb9:{name:"Vitamin B9 (Folate)",unit:"µg",cat:"vit"},
+  vb12:{name:"Vitamin B12",unit:"µg",cat:"vit"},
+  vc:{name:"Vitamin C",unit:"mg",cat:"vit"},
+  vd:{name:"Vitamin D",unit:"µg",cat:"vit"},
+  ve:{name:"Vitamin E",unit:"mg",cat:"vit"},
+  vk:{name:"Vitamin K",unit:"µg",cat:"vit"},
+  ca:{name:"Calcium",unit:"mg",cat:"min"},
+  fe:{name:"Iron",unit:"mg",cat:"min"},
+  mg:{name:"Magnesium",unit:"mg",cat:"min"},
+  ph:{name:"Phosphorus",unit:"mg",cat:"min"},
+  k:{name:"Potassium",unit:"mg",cat:"min"},
+  na:{name:"Sodium",unit:"mg",cat:"min"},
+  zn:{name:"Zinc",unit:"mg",cat:"min"},
+  cu:{name:"Copper",unit:"mg",cat:"min"},
+  mn:{name:"Manganese",unit:"mg",cat:"min"},
+  se:{name:"Selenium",unit:"µg",cat:"min"},
+  io:{name:"Iodine",unit:"µg",cat:"min"},
+  cr:{name:"Chromium",unit:"µg",cat:"min"},
+  mo:{name:"Molybdenum",unit:"µg",cat:"min"},
+  fl:{name:"Fluoride",unit:"mg",cat:"min"},
+  cl:{name:"Chloride",unit:"mg",cat:"min"}
+};
+
+// RDA by age/sex (approximate, adult 19-50)
+function getRDA(age, sex, wt, tdee){
+  const m = sex==='male';
+  return {
+    cal:tdee, pro:wt*0.8, carb:tdee*0.55/4, fat:tdee*0.25/9, fib:m?38:25, wat:wt*35,
+    va:m?900:700, vb1:m?1.2:1.1, vb2:m?1.3:1.1, vb3:m?16:14, vb5:5, vb6:m?1.3:1.3,
+    vb7:30, vb9:400, vb12:2.4, vc:m?90:75, vd:15, ve:15, vk:m?120:90,
+    ca:1000, fe:m?8:18, mg:m?400:310, ph:700, k:3400, na:1500, zn:m?11:8,
+    cu:.9, mn:m?2.3:1.8, se:55, io:150, cr:m?35:25, mo:45, fl:m?4:3, cl:2300
+  };
+}
+
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let selectedFood = null;
+let actFilter = 'all';
+let actLv = 1.2;
+let trackDate = todayStr();
+let profile = null;
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+function dateLabel(d){
+  return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+
+// ══════════════════════════════════
+// STORAGE HELPERS
+// ══════════════════════════════════
+function getLog(date){ return JSON.parse(localStorage.getItem('nc_log_'+date)||'{"foods":[],"acts":[]}'); }
+function setLog(date,data){ localStorage.setItem('nc_log_'+date,JSON.stringify(data)); }
+function getProfile(){ return JSON.parse(localStorage.getItem('nc_profile')||'null'); }
+function setProfile(p){ localStorage.setItem('nc_profile',JSON.stringify(p)); }
+
+// ══════════════════════════════════
+// NAV
+// ══════════════════════════════════
+function toggleMenu(){ document.getElementById('ham').classList.toggle('open'); document.getElementById('sb').classList.toggle('open'); document.getElementById('bd').classList.toggle('show'); }
+function closeMenu(){ document.getElementById('ham').classList.remove('open'); document.getElementById('sb').classList.remove('open'); document.getElementById('bd').classList.remove('show'); }
+function showPage(pg){
+  closeMenu();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sitem').forEach(s=>s.classList.remove('on'));
+  document.getElementById('page-'+pg).classList.add('active');
+  document.getElementById('nav-'+pg).classList.add('on');
+  if(pg==='track'){ initTrack(); }
+  if(pg==='bp'){ loadBP(); }
+}
+
+// ══════════════════════════════════
+// PAGE 1: FOOD ATLAS
+// ══════════════════════════════════
+function setFilter(el, cat){
+  document.querySelectorAll('.ftab').forEach(f=>f.classList.remove('on'));
+  el.classList.add('on');
+  actFilter = cat;
+  renderAtlas();
+}
+function filterAtlas(){ renderAtlas(); }
+function renderAtlas(){
+  const q = document.getElementById('atlas-q').value.toLowerCase();
+  const g = document.getElementById('fgrid');
+  const keys = Object.keys(DB).filter(k=>{
+    const f = DB[k];
+    const catOk = actFilter==='all'||f.cat===actFilter;
+    const qOk = !q||f.name.toLowerCase().includes(q)||f.cat.includes(q)||k.includes(q);
+    return catOk&&qOk;
+  });
+  if(!keys.length){ g.innerHTML='<div style="color:var(--textm);padding:24px;font-size:11px;grid-column:1/-1">No foods found. Try a different search or filter.</div>'; return; }
+  g.innerHTML = keys.map(k=>{
+    const f=DB[k], n=f.n;
+    return `<div class="fcard" onclick="openFood('${k}')">
+      <div class="fname">${f.name}</div>
+      <div class="fcat">${f.cat} · ${f.srv}${f.unit==='piece'?'g/piece':f.unit==='katori'?'ml/katori':f.unit==='serving'?'g/srv':'g'}</div>
+      <div class="fmacros">
+        <div class="mchip"><span class="v">${n.cal}</span><span class="l">kcal</span></div>
+        <div class="mchip"><span class="v">${n.pro}</span><span class="l">prot</span></div>
+        <div class="mchip"><span class="v">${n.carb}</span><span class="l">carb</span></div>
+        <div class="mchip"><span class="v">${n.fat}</span><span class="l">fat</span></div>
+      </div>
+      <div class="fserv">Fiber ${n.fib}g · Typical: ${f.srv}g per ${f.unit}</div>
+    </div>`;
+  }).join('');
+}
+
+function openFood(key){
+  const f = DB[key];
+  const n = f.n;
+  const macroKeys = ['cal','pro','carb','fat','fib','wat'];
+  const vitKeys = ['va','vb1','vb2','vb3','vb5','vb6','vb7','vb9','vb12','vc','vd','ve','vk'];
+  const minKeys = ['ca','fe','mg','ph','k','na','zn','cu','mn','se','io','cr','mo','fl','cl'];
+  const renderRows = keys => keys.map(k=>`<div class="nrow"><span class="nrn">${NMETA[k].name}</span><span><span class="nrv">${typeof n[k]==='number'?n[k].toFixed(n[k]<1?2:1):'-'}</span> <span class="nru">${NMETA[k].unit}/100g</span></span></div>`).join('');
+  document.getElementById('mcontent').innerHTML = `
+    <div style="margin-bottom:16px">
+      <div style="font-family:Orbitron,monospace;font-size:16px;font-weight:900;color:var(--cyan);letter-spacing:2px;margin-bottom:2px">${f.name}</div>
+      <div style="font-size:9px;color:var(--textm);letter-spacing:2px;text-transform:uppercase">${f.cat} · values per 100g · typical serving ${f.srv}g</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+      ${macroKeys.slice(0,6).map(k=>`<div style="text-align:center;padding:10px;background:var(--bg2);border:1px solid var(--border);border-radius:4px"><div style="font-family:Orbitron,monospace;font-size:17px;font-weight:700;color:var(--cyan)">${n[k]}</div><div style="font-size:7px;color:var(--textm);letter-spacing:1px;text-transform:uppercase">${NMETA[k].name}<br>${NMETA[k].unit}</div></div>`).join('')}
+    </div>
+    <div class="stabs">
+      <div class="stab on" onclick="mTab(this,'mv')">Vitamins</div>
+      <div class="stab" onclick="mTab(this,'mm')">Minerals</div>
+    </div>
+    <div id="mv" class="scont on"><table class="ntable"><thead><tr><th>Nutrient</th><th>Amount</th><th>Unit</th></tr></thead><tbody>${renderRows(vitKeys)}</tbody></table></div>
+    <div id="mm" class="scont"><table class="ntable"><thead><tr><th>Nutrient</th><th>Amount</th><th>Unit</th></tr></thead><tbody>${renderRows(minKeys)}</tbody></table></div>
+  `;
+  document.getElementById('mover').classList.add('open');
+}
+function closeMod(e){ if(e.target===document.getElementById('mover')) document.getElementById('mover').classList.remove('open'); }
+function mTab(el, id){
+  const wrap = el.closest('.modal,.scont,.card,.page');
+  // find parent card or modal
+  let p = el.parentElement;
+  while(p && !p.classList.contains('modal') && !p.classList.contains('card') && !p.classList.contains('page')) p=p.parentElement;
+  if(!p) return;
+  p.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  p.querySelectorAll('.scont').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const t = p.querySelector('#'+id); if(t) t.classList.add('on');
+}
+
+// ══════════════════════════════════
+// PAGE 2: BLUEPRINT
+// ══════════════════════════════════
+function pickAct(el){ document.querySelectorAll('.actcard').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); actLv=parseFloat(el.dataset.lv); }
+function loadBP(){
+  const p = getProfile();
+  if(!p) return;
+  document.getElementById('bp-age').value=p.age;
+  document.getElementById('bp-wt').value=p.wt;
+  document.getElementById('bp-ht').value=p.ht;
+  document.getElementById('bp-sex').value=p.sex;
+  document.querySelectorAll('.actcard').forEach(c=>{ c.classList.remove('sel'); if(parseFloat(c.dataset.lv)===p.actLv) c.classList.add('sel'); });
+  actLv=p.actLv;
+  renderBP(p);
+}
+function calcBP(){
+  const age=parseInt(document.getElementById('bp-age').value);
+  const wt=parseFloat(document.getElementById('bp-wt').value);
+  const ht=parseFloat(document.getElementById('bp-ht').value);
+  const sex=document.getElementById('bp-sex').value;
+  if(!age||!wt||!ht){ alert('Please fill in Age, Weight and Height.'); return; }
+  const bmr = sex==='male' ? 10*wt+6.25*ht-5*age+5 : 10*wt+6.25*ht-5*age-161;
+  const tdee = Math.round(bmr*actLv);
+  const bmi = wt/(ht/100)**2;
+  const p = {age,wt,ht,sex,actLv,bmr:Math.round(bmr),tdee,bmi:bmi.toFixed(1)};
+  setProfile(p);
+  profile = p;
+  renderBP(p);
+}
+function renderBP(p){
+  const rda = getRDA(p.age,p.sex,p.wt,p.tdee);
+  document.getElementById('bp-right').style.display='block';
+  document.getElementById('bp-energy').innerHTML = `
+    <div class="rscard"><div class="rsval">${p.bmr}</div><div class="rsunit">kcal/day</div><div class="rslbl">Basal Metabolic Rate</div></div>
+    <div class="rscard"><div class="rsval">${p.tdee}</div><div class="rsunit">kcal/day</div><div class="rslbl">Total Daily Energy</div></div>
+    <div class="rscard"><div class="rsval">${p.bmi}</div><div class="rsunit">BMI</div><div class="rslbl">Body Mass Index</div></div>
+    <div class="rscard"><div class="rsval">${Math.round(rda.pro)}</div><div class="rsunit">g/day</div><div class="rslbl">Protein Target</div></div>
+  `;
+  document.getElementById('bp-macros').innerHTML = `
+    ${[{k:'Calories',v:rda.cal,u:'kcal',d:'Total energy requirement'},{k:'Protein',v:Math.round(rda.pro),u:'g',d:rda.pro.toFixed(0)+'g = 0.8g × '+p.wt+'kg'},{k:'Carbohydrates',v:Math.round(rda.carb),u:'g',d:'55% of total calories'},{k:'Fat',v:Math.round(rda.fat),u:'g',d:'25% of total calories'},{k:'Fiber',v:rda.fib,u:'g',d:'Dietary fiber daily'},{k:'Water',v:Math.round(rda.wat),u:'ml',d:p.wt+'kg × 35ml'}]
+    .map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,200,255,.06);font-size:11px"><div><div style="color:var(--textb);font-weight:600">${r.k}</div><div style="color:var(--textm);font-size:8px;margin-top:1px">${r.d}</div></div><div style="text-align:right"><span style="font-family:Orbitron,monospace;font-size:14px;color:var(--cyan)">${r.v}</span> <span style="font-size:9px;color:var(--textm)">${r.u}</span></div></div>`).join('')}
+  `;
+  document.getElementById('bp-micro').style.display='block';
+  const vitKeys = ['va','vb1','vb2','vb3','vb5','vb6','vb7','vb9','vb12','vc','vd','ve','vk'];
+  const minKeys = ['ca','fe','mg','ph','k','na','zn','cu','mn','se','io','cr','mo','fl','cl'];
+  const mkTable = keys => `<table class="ntable"><thead><tr><th>Nutrient</th><th>Daily Target</th><th>Unit</th></tr></thead><tbody>${keys.map(k=>`<tr><td style="color:var(--textb)">${NMETA[k].name}</td><td style="color:var(--cyan);font-family:Orbitron,monospace;font-size:12px">${typeof rda[k]==='number'?rda[k].toFixed(rda[k]<10?1:0):'-'}</td><td style="color:var(--textm)">${NMETA[k].unit}</td></tr>`).join('')}</tbody></table>`;
+  document.getElementById('bpvit').innerHTML = mkTable(vitKeys);
+  document.getElementById('bpmin').innerHTML = mkTable(minKeys);
+}
+
+// ══════════════════════════════════
+// PAGE 3: TRACKER
+// ══════════════════════════════════
+function initTrack(){
+  trackDate = trackDate||todayStr();
+  document.getElementById('t-date').textContent = dateLabel(trackDate);
+  const p = getProfile();
+  document.getElementById('pw-warn').style.display = p?'none':'block';
+  profile = p;
+  renderTrack();
+  renderDeficits();
+}
+function goToday(){ trackDate=todayStr(); initTrack(); }
+function chDate(d){ const dt=new Date(trackDate+'T12:00:00'); dt.setDate(dt.getDate()+d); trackDate=dt.toISOString().slice(0,10); initTrack(); }
+
+// Autocomplete
+let acSelected = null;
+function acSearch(q){
+  const lst = document.getElementById('aclist');
+  if(!q){ lst.classList.remove('open'); acSelected=null; return; }
+  const keys = Object.keys(DB).filter(k=>DB[k].name.toLowerCase().includes(q.toLowerCase())||k.includes(q.toLowerCase())).slice(0,12);
+  if(!keys.length){ lst.classList.remove('open'); return; }
+  lst.innerHTML = keys.map(k=>`<div class="acitem" onclick="selectAC('${k}')"><span class="acn">${DB[k].name}</span><span class="acc">${DB[k].n.cal} kcal/100g</span></div>`).join('');
+  lst.classList.add('open');
+}
+function selectAC(k){
+  acSelected=k;
+  document.getElementById('t-fsearch').value=DB[k].name;
+  document.getElementById('aclist').classList.remove('open');
+  previewFood();
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('.acwrap')) document.getElementById('aclist').classList.remove('open'); });
+function previewFood(){
+  if(!acSelected){ document.getElementById('t-preview').textContent=''; return; }
+  const qty = parseFloat(document.getElementById('t-qty').value)||100;
+  const n = DB[acSelected].n;
+  const cal = (n.cal*qty/100).toFixed(0);
+  const pro = (n.pro*qty/100).toFixed(1);
+  const carb = (n.carb*qty/100).toFixed(1);
+  const fat = (n.fat*qty/100).toFixed(1);
+  document.getElementById('t-preview').textContent = `→ ${cal} kcal | P: ${pro}g | C: ${carb}g | F: ${fat}g`;
+}
+function addFood(){
+  if(!acSelected){ alert('Please select a food first'); return; }
+  const qty = parseFloat(document.getElementById('t-qty').value)||100;
+  const log = getLog(trackDate);
+  log.foods.push({key:acSelected,qty});
+  setLog(trackDate,log);
+  document.getElementById('t-fsearch').value='';
+  document.getElementById('t-preview').textContent='';
+  acSelected=null;
+  renderTrack();
+}
+function delFood(i){
+  const log = getLog(trackDate);
+  log.foods.splice(i,1);
+  setLog(trackDate,log);
+  renderTrack();
+}
+
+function actTypeChange(){
+  const types = {steps:'Steps Count',walk:'Minutes',run:'Minutes',gym:'Minutes',cycle:'Minutes',swim:'Minutes',yoga:'Minutes',hiit:'Minutes'};
+  document.getElementById('t-albl').textContent = types[document.getElementById('t-atype').value]||'Value';
+}
+// Calories burned per minute per kg for activity types (approximate)
+const ACT_BURN = {steps:0.04,walk:0.055,run:0.1,gym:0.07,cycle:0.08,swim:0.09,yoga:0.04,hiit:0.12};
+function addAct(){
+  const type = document.getElementById('t-atype').value;
+  const val = parseFloat(document.getElementById('t-aval').value);
+  if(!val){ alert('Please enter a value'); return; }
+  const p = getProfile();
+  const wt = p?p.wt:70;
+  let burned;
+  if(type==='steps') burned = Math.round(val*0.04); // ~0.04 kcal per step
+  else burned = Math.round(val*ACT_BURN[type]*wt);
+  const log = getLog(trackDate);
+  log.acts = log.acts||[];
+  log.acts.push({type,val,burned});
+  setLog(trackDate,log);
+  document.getElementById('t-aval').value='';
+  renderTrack();
+}
+function delAct(i){
+  const log = getLog(trackDate);
+  log.acts.splice(i,1);
+  setLog(trackDate,log);
+  renderTrack();
+}
+
+function getNutrientTotals(foods){
+  const totals = {};
+  Object.keys(NMETA).forEach(k=>totals[k]=0);
+  foods.forEach(({key,qty})=>{
+    const n = DB[key]?.n;
+    if(!n) return;
+    Object.keys(totals).forEach(k=>{ totals[k]+=(n[k]||0)*qty/100; });
+  });
+  return totals;
+}
+
+function renderTrack(){
+  const log = getLog(trackDate);
+  const tot = getNutrientTotals(log.foods);
+  const totalBurned = (log.acts||[]).reduce((a,x)=>a+x.burned,0);
+  const net = Math.round(tot.cal - totalBurned);
+
+  document.getElementById('st-cal').textContent = Math.round(tot.cal);
+  document.getElementById('st-burn').textContent = totalBurned;
+  document.getElementById('st-net').textContent = net;
+  document.getElementById('st-pro').textContent = tot.pro.toFixed(1)+'g';
+
+  // Food log
+  const fl = document.getElementById('foodlog');
+  if(!log.foods.length){
+    fl.innerHTML='<div style="color:var(--textm);font-size:10px;text-align:center;padding:16px 0">No foods logged yet</div>';
+  } else {
+    fl.innerHTML = log.foods.map((f,i)=>{
+      const fd=DB[f.key]; const cal=(fd.n.cal*f.qty/100).toFixed(0);
+      return `<div class="lentry"><span class="le-n">${fd.name}</span><span class="le-q">${f.qty}g</span><span class="le-c">${cal} kcal</span><button class="le-d" onclick="delFood(${i})">✕</button></div>`;
+    }).join('');
+  }
+  // Act log
+  const al = document.getElementById('actlog');
+  const actNames = {steps:'Walking',walk:'Brisk Walk',run:'Running',gym:'Gym/Weights',cycle:'Cycling',swim:'Swimming',yoga:'Yoga',hiit:'HIIT'};
+  al.innerHTML = (log.acts||[]).map((a,i)=>
+    `<div class="alentry"><span class="al-n">🔥 ${actNames[a.type]} · ${a.type==='steps'?a.val+' steps':a.val+' min'}</span><span class="al-b">−${a.burned} kcal</span><button class="le-d" onclick="delAct(${i})">✕</button></div>`
+  ).join('');
+
+  // Progress bars
+  const p = getProfile();
+  if(p){
+    const rda = getRDA(p.age,p.sex,p.wt,p.tdee);
+    renderBars('tmac',['cal','pro','carb','fat','fib'],tot,rda);
+    renderBars('tvit',['va','vb1','vb2','vb3','vb5','vb6','vb7','vb9','vb12','vc','vd','ve','vk'],tot,rda);
+    renderBars('tmin',['ca','fe','mg','ph','k','na','zn','cu','mn','se','io','cr','mo','cl'],tot,rda);
+    renderWeekly(rda);
+  } else {
+    ['tmac','tvit','tmin'].forEach(id=>{
+      document.getElementById(id).innerHTML='<div style="color:var(--textm);font-size:10px;text-align:center;padding:12px">Set your profile in My Blueprint to see targets.</div>';
+    });
+  }
+}
+
+function renderBars(id,keys,tot,rda){
+  document.getElementById(id).innerHTML = keys.map(k=>{
+    const val=tot[k]||0, goal=rda[k]||1;
+    const pct=Math.min(val/goal*100,120);
+    const cl = pct>=100?'fo-c':pct>=75?'fg-c':pct>=40?'fy-c':'fr-c';
+    const hlcl = pct>=100?'hl-o':pct>=75?'hl-g':pct>=40?'hl-y':'hl-r';
+    const disp = val<10?val.toFixed(2):val.toFixed(1);
+    const gdp = goal<10?goal.toFixed(1):Math.round(goal);
+    return `<div class="pwrap"><div class="phdr"><span class="pn">${NMETA[k].name}</span><span class="pv">${disp}/${gdp} ${NMETA[k].unit}</span><span class="ppc ${hlcl}">${Math.round(pct)}%</span></div><div class="pbg"><div class="pf ${cl}" style="width:${Math.min(pct,100)}%"></div></div></div>`;
+  }).join('');
+}
+
+function renderWeekly(rda){
+  const wb = document.getElementById('wk-body');
+  const micros = ['va','vb1','vb2','vb3','vb5','vb6','vb7','vb9','vb12','vc','vd','ve','vk','ca','fe','mg','ph','k','zn','cu','mn','se','io'];
+  // gather last 7 days
+  const totals = {};
+  micros.forEach(k=>totals[k]=0);
+  for(let i=0;i<7;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const log=getLog(ds);
+    const t=getNutrientTotals(log.foods);
+    micros.forEach(k=>totals[k]+=t[k]||0);
+  }
+  wb.innerHTML = micros.map(k=>{
+    const val=totals[k], goal=rda[k]*7;
+    const pct=Math.min(val/goal*100,120);
+    const cl=pct>=100?'fo-c':pct>=75?'fg-c':pct>=40?'fy-c':'fr-c';
+    const hlcl=pct>=100?'hl-o':pct>=75?'hl-g':pct>=40?'hl-y':'hl-r';
+    return `<div class="pwrap"><div class="phdr"><span class="pn">${NMETA[k].name}</span><span class="pv">${val.toFixed(1)}/${(goal).toFixed(0)} ${NMETA[k].unit}</span><span class="ppc ${hlcl}">${Math.round(pct)}%</span></div><div class="pbg"><div class="pf ${cl}" style="width:${Math.min(pct,100)}%"></div></div></div>`;
+  }).join('');
+}
+
+function renderDeficits(){
+  const p = getProfile();
+  if(!p) return;
+  const rda = getRDA(p.age,p.sex,p.wt,p.tdee);
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yd = yesterday.toISOString().slice(0,10);
+  const log = getLog(yd);
+  if(!log.foods.length){ document.getElementById('def-card').style.display='none'; return; }
+  const tot = getNutrientTotals(log.foods);
+  const defKeys = ['cal','pro','carb','fib','va','vb9','vb12','vc','vd','ca','fe','mg','zn','k'];
+  const defs = defKeys.filter(k=>(tot[k]||0)<rda[k]*0.75);
+  if(!defs.length){ document.getElementById('def-card').style.display='none'; return; }
+  document.getElementById('def-card').style.display='block';
+  document.getElementById('def-list').innerHTML = defs.map(k=>{
+    const pct=Math.round((tot[k]||0)/rda[k]*100);
+    const missing = (rda[k]-(tot[k]||0)).toFixed(rda[k]<10?1:0);
+    return `<div class="defitem"><span class="def-n">↓ ${NMETA[k].name}</span><span class="def-v">Got ${pct}% · need +${missing} ${NMETA[k].unit}</span></div>`;
+  }).join('');
+  // Suggest foods that cover the deficits
+  const scored = Object.keys(DB).map(fk=>{
+    let score = defs.reduce((s,k)=>{ const val=(DB[fk].n[k]||0)/(rda[k]||1); return s+val; },0);
+    return {fk,score};
+  }).sort((a,b)=>b.score-a.score).slice(0,8);
+  document.getElementById('sug-list').innerHTML = scored.map(({fk})=>{
+    const f=DB[fk];
+    return `<span class="sgchip" onclick="selectAC('${fk}');showPage('track')">${f.name} · ${f.n.cal}kcal</span>`;
+  }).join('');
+}
+
+function tTab(el, id){
+  let p=el.parentElement;
+  while(p&&!p.classList.contains('card')) p=p.parentElement;
+  if(!p) return;
+  p.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+  p.querySelectorAll('.scont').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const t=p.querySelector('#'+id); if(t) t.classList.add('on');
+}
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+renderAtlas();
+</script>
+</body>
+</html>
