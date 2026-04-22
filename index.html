@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>NutriCore</title>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0f0f12, #1a1a22);
+      color: #eaeaf0;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 42px;
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #00c9a7, #7eb8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      color: #888;
+      margin-bottom: 40px;
+      letter-spacing: 2px;
+    }
+
+    .btns {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 12px 28px;
+      border: 1px solid #00c9a7;
+      background: transparent;
+      color: #eaeaf0;
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border-radius: 6px;
+    }
+
+    button:hover {
+      background: #00c9a7;
+      color: #0b0b0c;
+      box-shadow: 0 0 20px rgba(0,201,167,0.4);
+      transform: translateY(-2px);
+    }
+
+    .v1 { border-color: #00c8ff; }
+    .v1:hover { background: #00c8ff; }
+
+    .v2 { border-color: #b388ff; }
+    .v2:hover { background: #b388ff; }
+
+    .v3 { border-color: #00c9a7; }
+    .v3:hover { background: #00c9a7; }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>NUTRICORE</h1>
+  <p>Select Version</p>
+
+  <div class="btns">
+    <button class="v1" onclick="go('v1')">V1</button>
+    <button class="v2" onclick="go('v2')">V2</button>
+    <button class="v3" onclick="go('v3')">V3</button>
+  </div>
+</div>
+
+<script>
+function go(v){
+  window.location.href = v + "/index.html";
+}
+</script>
+
+</body>
+</html>
